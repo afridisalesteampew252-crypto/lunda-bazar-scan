@@ -25,6 +25,12 @@ h1{font-size:clamp(1.9rem,7vw,3rem);line-height:1.05;margin:18px 0 8px;letter-sp
 h2{font-size:1.2rem;margin:0 0 12px;letter-spacing:-.01em}
 .scanbox{border:2px dashed #9db8a6;border-radius:var(--radius);padding:14px;text-align:center;background:#eef5ee}
 .scanbox img{max-width:100%;max-height:360px;border-radius:12px;display:none;margin:0 auto 10px}
+.livewrap{position:relative;display:none;margin:0 auto 10px;max-width:100%}
+.livewrap video{width:100%;max-height:420px;object-fit:cover;border-radius:12px;background:#000;display:block}
+.scanline{position:absolute;left:4%;right:4%;height:3px;background:#fbbf24;box-shadow:0 0 12px #fbbf24;border-radius:2px;animation:scanmove 2.2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes scanmove{from{top:8%}to{top:90%}}
+.livebadge{position:absolute;top:10px;left:10px;background:#b91c1c;color:#fff;font-weight:900;font-size:.8rem;padding:5px 10px;border-radius:999px}
+.framebox{position:absolute;inset:12% 8%;border:2px solid rgba(251,191,36,.85);border-radius:14px;pointer-events:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 18px;font-weight:900;font-size:1rem;cursor:pointer;min-height:52px;text-decoration:none}
 .btn-main{background:var(--green2);color:#fff;width:100%}
 .btn-amber{background:var(--amber);color:#fff;width:100%}
@@ -60,19 +66,26 @@ footer{color:var(--muted);font-size:.9rem;padding:10px 0 30px}
 <div class="top"><div class="logo">Lunda Bazar <span>Scan</span></div>
 <button class="lang" id="langBtn" type="button">Roman Urdu</button></div>
 <h1 data-en="Scan it. Know the price. Buy smart." data-ur="Scan karo. Price jano. Samajh kar khareedo.">Scan it. Know the price. Buy smart.</h1>
-<p class="sub" data-en="Coats, watches, shoes, bags — everything from Pakistan's lunda bazaar. Camera photo + few answers = PKR price, asli/nakli signs, buy or skip." data-ur="Coat, watch, shoes, bag — lunda bazaar ki har cheez. Camera photo + chand jawab = PKR price, asli/nakli nishaniyan, lo ya choro.">Coats, watches, shoes, bags — everything from Pakistan's lunda bazaar. Camera photo + few answers = PKR price, asli/nakli signs, buy or skip.</p>
+<p class="sub" data-en="Coats, watches, shoes, bags — everything from Pakistan's lunda bazaar. Live camera scan + few answers = PKR price, asli/nakli signs, buy or skip." data-ur="Coat, watch, shoes, bag — lunda bazaar ki har cheez. Live camera scan + chand jawab = PKR price, asli/nakli nishaniyan, lo ya choro.">Coats, watches, shoes, bags — everything from Pakistan's lunda bazaar. Live camera scan + few answers = PKR price, asli/nakli signs, buy or skip.</p>
 </div></header>
 
 <main class="wrap">
 <section class="card">
-<h2>📷 <span data-en="1. Take a photo" data-ur="1. Photo lo">1. Take a photo</span></h2>
+<h2>📷 <span data-en="1. Live scan — no photo needed" data-ur="1. Live scan — photo ki zaroorat nahi">1. Live scan — no photo needed</span></h2>
 <div class="scanbox">
+<div class="livewrap" id="liveWrap">
+<video id="liveVideo" playsinline muted autoplay></video>
+<div class="framebox"></div><div class="scanline"></div>
+<div class="livebadge">● LIVE SCAN</div>
+</div>
 <img id="preview" alt="Scanned item preview">
-<p class="muted" id="photoHint" data-en="Full item photo lo. Label/tag ki close photo bhi best hai — brand parhne me madad milegi." data-ur="Poori cheez ki photo lo. Label/tag ki qareeb photo bhi best hai — brand parhne me madad milegi.">Full item photo lo. Label/tag ki close photo bhi best hai — brand parhne me madad milegi.</p>
-<div class="row">
-<label class="btn btn-main" for="camInput">📷 <span data-en="Camera" data-ur="Camera">Camera</span></label>
+<p class="muted" id="photoHint" data-en="Live Scan dabao, camera cheez/label par rakho — app khud bar bar parhega, photo lene ki zaroorat nahi." data-ur="Live Scan dabao, camera cheez/label par rakho — app khud bar bar parhega, photo lene ki zaroorat nahi.">Live Scan dabao, camera cheez/label par rakho — app khud bar bar parhega, photo lene ki zaroorat nahi.</p>
+<button class="btn btn-main" id="liveBtn" type="button">📹 <span data-en="Start Live Scan" data-ur="Live Scan shuru karo">Start Live Scan</span></button>
+<div class="row" style="margin-top:10px">
+<button class="btn btn-ghost" id="freezeBtn" type="button" style="display:none">⏸️ <span data-en="Freeze frame" data-ur="Frame roko">Freeze frame</span></button>
 <label class="btn btn-ghost" for="fileInput">🖼️ <span data-en="Upload photo" data-ur="Photo upload">Upload photo</span></label>
 </div>
+<p class="muted" id="liveStatus" aria-live="polite"></p>
 <input id="camInput" type="file" accept="image/*" capture="environment" hidden>
 <input id="fileInput" type="file" accept="image/*" hidden>
 <p class="muted" id="ocrStatus" aria-live="polite"></p>
@@ -139,6 +152,69 @@ function renderChecks(){$("checks").innerHTML=CATS[cat].checks.map((c,i)=>`<labe
 function setLang(l){lang=l;document.querySelectorAll("[data-en]").forEach(e=>e.textContent=l==="ur"?e.dataset.ur:e.dataset.en);
 $("langBtn").textContent=l==="ur"?"English":"Roman Urdu";renderCats();renderConds();renderChecks();renderHistory()}
 $("langBtn").onclick=()=>setLang(lang==="en"?"ur":"en");
+
+
+// ---- LIVE SCAN (real-time, no photo needed) ----
+let liveStream=null,liveTimer=null,ocrBusy=false,liveOn=false,lastBrand="";
+const CATWORDS={coat:["coat","jacket","varsity","blazer","hoodie"],watch:["watch","quartz","automatic","chronograph","water resist"],shoes:["shoes","sneakers","running","size us","eur"],bag:["bag","handbag","backpack","leather goods"],clothes:["jeans","denim","cotton","polyester","wash","shirt","t-shirt"],electronics:["bluetooth","wireless","headphones","earbuds","model no","input","usb"],sunglasses:["sunglasses","uv400","polarized","lens"]};
+async function ensureOCR(){if(!window.Tesseract){await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}}
+function applyOCRText(text){
+ const t=(text||"").toLowerCase();if(!t.trim())return false;
+ const all=[...LUX,...PREM];const found=all.find(b=>t.includes(b.replace("'","")));
+ let hit=false;
+ if(found){const name=found.replace(/\b\w/g,c=>c.toUpperCase());
+   if(name!==lastBrand){lastBrand=name;$("brand").value=name;hit=true;
+     $("liveStatus").textContent="✅ Live brand mila: "+name+" — ab neeche condition + dukandar ki price dal kar Price check karo.";
+     if(navigator.vibrate)navigator.vibrate(80);}}
+ for(const[k,words]of Object.entries(CATWORDS)){if(words.some(w=>t.includes(w))){if(cat!==k){cat=k;renderCats();renderChecks();hit=true;
+   $("liveStatus").textContent+=" Cheez: "+CATS[k].en+".";}break}}
+ return hit;
+}
+async function liveFrameOCR(){
+ if(!liveOn||ocrBusy)return;const v=$("liveVideo");
+ if(!v.videoWidth)return;ocrBusy=true;
+ try{
+  const c=document.createElement("canvas");
+  const scale=Math.min(1,900/v.videoWidth);
+  c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
+  c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+  await ensureOCR();
+  const{data}=await Promise.race([Tesseract.recognize(c,"eng"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("t")),20000))]);
+  if(!applyOCRText(data.text)&&liveOn&&!lastBrand)
+    $("liveStatus").textContent=lang==="ur"?"🔍 Live parh raha hai… label/logo ko frame ke andar qareeb rakho, roshni achi ho.":"🔍 Scanning live… keep label/logo close inside the frame, good light.";
+ }catch(e){/* keep scanning */}
+ ocrBusy=false;
+}
+async function startLive(){
+ try{
+  liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
+ }catch(e){
+  $("liveStatus").textContent=lang==="ur"?"Camera nahi khula — permission Allow karo, ya neeche photo upload kar lo.":"Camera nahi khula — permission Allow karo, ya neeche photo upload kar lo.";
+  return;
+ }
+ const v=$("liveVideo");v.srcObject=liveStream;await v.play().catch(()=>{});
+ liveOn=true;$("liveWrap").style.display="block";$("preview").style.display="none";
+ $("freezeBtn").style.display="inline-flex";
+ $("liveBtn").innerHTML="⏹️ "+(lang==="ur"?"Live Scan band karo":"Stop Live Scan");
+ $("liveStatus").textContent=lang==="ur"?"🔍 Live scan chal raha hai — cheez/label camera ke samne rakho, photo nahi leni.":"🔍 Live scanning — point camera at item/label, no photo needed.";
+ liveFrameOCR();liveTimer=setInterval(liveFrameOCR,3000);
+}
+function stopLive(){
+ liveOn=false;clearInterval(liveTimer);
+ if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null}
+ $("liveWrap").style.display="none";$("freezeBtn").style.display="none";
+ $("liveBtn").innerHTML="📹 "+(lang==="ur"?"Live Scan shuru karo":"Start Live Scan");
+ $("liveStatus").textContent=lastBrand?("✅ Brand mil gaya: "+lastBrand):"";
+}
+$("liveBtn").onclick=()=>liveOn?stopLive():startLive();
+$("freezeBtn").onclick=()=>{
+ const v=$("liveVideo");if(!v.videoWidth)return;
+ const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
+ c.getContext("2d").drawImage(v,0,0);
+ const img=$("preview");img.src=c.toDataURL("image/jpeg",.85);img.style.display="block";
+ $("liveStatus").textContent=lang==="ur"?"Frame ruk gaya — live scan phir bhi chal raha hai, band karne ke liye Stop dabao.":"Frame frozen — live scan still running, tap Stop to end.";
+};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&liveOn)stopLive()});
 
 async function handlePhoto(file){if(!file)return;photoName=file.name;
 const url=URL.createObjectURL(file);const img=$("preview");img.src=url;img.style.display="block";
