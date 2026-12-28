@@ -6,6 +6,18 @@
 <title>Lunda Bazar Scan — Camera se price check</title>
 <meta name="description" content="Scan coats, watches, shoes and everything in Pakistan lunda bazaar. Brand, condition, asli/nakli signs, PKR price and buy or skip.">
 <meta name="theme-color" content="#123524">
+<link rel="canonical" href="https://lunda-bazar-scan.vercel.app/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lunda Bazar Scan">
+<meta property="og:title" content="Lunda Bazar Scan — Camera se price check">
+<meta property="og:description" content="Scan coats, watches, shoes and everything in Pakistan lunda bazaar. Brand, condition, asli/nakli signs, PKR price and buy or skip.">
+<meta property="og:url" content="https://lunda-bazar-scan.vercel.app/">
+<meta property="og:image" content="https://lunda-bazar-scan.vercel.app/icons/icon.svg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Lunda Bazar Scan — Camera se price check">
+<meta name="twitter:description" content="Pakistan lunda bazaar ke liye live camera scan, PKR fair price, asli/nakli signs, buy ya skip.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Lunda Bazar Scan","url":"https://lunda-bazar-scan.vercel.app/","applicationCategory":"ShoppingApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"PKR"},"description":"Live camera scan for Pakistan lunda bazaar: brand, condition, asli/nakli signs and PKR fair price estimate."}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <style>
@@ -33,10 +45,10 @@ h2{font-size:1.2rem;margin:0 0 12px;letter-spacing:-.01em}
 .framebox{position:absolute;inset:12% 8%;border:2px solid rgba(251,191,36,.85);border-radius:14px;pointer-events:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 18px;font-weight:900;font-size:1rem;cursor:pointer;min-height:52px;text-decoration:none}
 .btn-main{background:var(--green2);color:#fff;width:100%}
-.btn-amber{background:var(--amber);color:#fff;width:100%}
+.btn-amber{background:#b45309;color:#fff;width:100%}
 .btn-ghost{background:#fff;color:var(--green);border:1.5px solid var(--green)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:520px){.row{grid-template-columns:1fr}}
+@media(max-width:520px){.row{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
 label{font-weight:800;display:block;margin:14px 0 6px;font-size:.95rem}
 select,input[type=text],input[type=number]{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:12px;font-size:1rem;background:#fff;color:var(--ink);min-height:50px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -58,7 +70,9 @@ ul{margin:8px 0;padding-left:20px}
 footer{color:var(--muted);font-size:.9rem;padding:10px 0 30px}
 .note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:14px;padding:12px;font-size:.93rem}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.sr-only{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+label.btn:focus-within{outline:3px solid var(--amber);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -83,11 +97,10 @@ footer{color:var(--muted);font-size:.9rem;padding:10px 0 30px}
 <button class="btn btn-main" id="liveBtn" type="button">📹 <span data-en="Start Live Scan" data-ur="Live Scan shuru karo">Start Live Scan</span></button>
 <div class="row" style="margin-top:10px">
 <button class="btn btn-ghost" id="freezeBtn" type="button" style="display:none">⏸️ <span data-en="Freeze frame" data-ur="Frame roko">Freeze frame</span></button>
-<label class="btn btn-ghost" for="fileInput">🖼️ <span data-en="Upload photo" data-ur="Photo upload">Upload photo</span></label>
+<label class="btn btn-ghost">🖼️ <span data-en="Upload photo" data-ur="Photo upload">Upload photo</span><input id="fileInput" type="file" accept="image/*" class="sr-only"></label>
 </div>
 <p class="muted" id="liveStatus" aria-live="polite"></p>
 <input id="camInput" type="file" accept="image/*" capture="environment" hidden>
-<input id="fileInput" type="file" accept="image/*" hidden>
 <p class="muted" id="ocrStatus" aria-live="polite"></p>
 </div>
 </section>
@@ -100,7 +113,7 @@ footer{color:var(--muted);font-size:.9rem;padding:10px 0 30px}
 <input id="brand" type="text" placeholder="Nike, Zara, Casio, Levi's…" autocomplete="off">
 
 <label data-en="Condition" data-ur="Halat (condition)">Condition</label>
-<div class="chips" id="condChips"></div>
+<div class="chips" id="condChips" role="group" aria-label="Condition"></div>
 
 <label for="asking" data-en="Shopkeeper kitne mang raha hai? (Rs)" data-ur="Dukandar kitne mang raha hai? (Rs)">Shopkeeper kitne mang raha hai? (Rs)</label>
 <input id="asking" type="number" inputmode="numeric" min="0" placeholder="e.g. 2500">
@@ -123,7 +136,7 @@ footer{color:var(--muted);font-size:.9rem;padding:10px 0 30px}
 
 <div class="note" data-en="Honest note: ye smart estimate hai — photo, brand, condition aur tumhare tick kiye signs par. Ye lab authentication nahi. Mehngi cheez (watch/bag) par expert se bhi confirm karo. Price Pakistan lunda bazaar ke aam rates par hai, shehar aur dukandar se farq ho sakta hai." data-ur="Sach baat: ye smart estimate hai — photo, brand, condition aur tumhare tick kiye signs par. Ye lab authentication nahi. Mehngi cheez (watch/bag) par expert se bhi confirm karo. Price Pakistan lunda bazaar ke aam rates par hai, shehar aur dukandar se farq ho sakta hai.">Honest note: ye smart estimate hai — photo, brand, condition aur tumhare tick kiye signs par. Ye lab authentication nahi. Mehngi cheez (watch/bag) par expert se bhi confirm karo. Price Pakistan lunda bazaar ke aam rates par hai, shehar aur dukandar se farq ho sakta hai.</div>
 
-<footer>Lunda Bazar Scan — Pakistan ke liye, free. Photo tumhare phone par rehti hai, kahin upload nahi hoti.</footer>
+<footer>Lunda Bazar Scan — Pakistan ke liye, free. Photo/frame tumhare phone par rehta hai, kahin upload nahi hota. Sirf OCR engine (Tesseract) pehli dafa CDN se download hota hai. History sirf is phone ke browser me save hoti hai.</footer>
 </main>
 
 <script>
@@ -142,15 +155,16 @@ const PREM=["nike","adidas","puma","reebok","new balance","zara","h&m","uniqlo",
 const CONDS=[{id:"new",en:"Like new",ur:"Bilkul nayi jaisi",m:1.35},{id:"good",en:"Good",ur:"Achi halat",m:1},{id:"used",en:"Used",ur:"Istimal shuda",m:.65},{id:"rough",en:"Rough",ur:"Kharaab halat",m:.4}];
 let cat="coat",cond="good",lang="en",photoName="";
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>"Rs "+(Math.round(n/50)*50).toLocaleString("en-PK");
 function brandTier(b){b=(b||"").toLowerCase();if(LUX.some(x=>b.includes(x)))return{label:"Luxury brand",m:3.2};if(PREM.some(x=>b.includes(x)))return{label:"Branded",m:1.7};if(b.trim())return{label:"Brand: "+b.trim(),m:1.1};return{label:"No brand / unknown",m:.8}}
-function renderCats(){$("catChips").innerHTML=Object.entries(CATS).map(([k,v])=>`<button type="button" class="chip ${k===cat?'on':''}" data-cat="${k}">${v.icon} ${lang==="ur"?v.ur:v.en}</button>`).join("");
+function renderCats(){$("catChips").innerHTML=Object.entries(CATS).map(([k,v])=>`<button type="button" class="chip ${k===cat?'on':''}" aria-pressed="${k===cat}" data-cat="${k}">${v.icon} ${lang==="ur"?v.ur:v.en}</button>`).join("");
 document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;renderCats();renderChecks()});}
-function renderConds(){$("condChips").innerHTML=CONDS.map(c=>`<button type="button" class="chip ${c.id===cond?'on':''}" data-cond="${c.id}">${lang==="ur"?c.ur:c.en}</button>`).join("");
+function renderConds(){$("condChips").innerHTML=CONDS.map(c=>`<button type="button" class="chip ${c.id===cond?'on':''}" aria-pressed="${c.id===cond}" data-cond="${c.id}">${lang==="ur"?c.ur:c.en}</button>`).join("");
 document.querySelectorAll("[data-cond]").forEach(b=>b.onclick=()=>{cond=b.dataset.cond;renderConds()});}
-function renderChecks(){$("checks").innerHTML=CATS[cat].checks.map((c,i)=>`<label class="check"><input type="checkbox" class="chk" value="${i}"><span>${c}</span></label>`).join("")}
+function renderChecks(keep){const prev=keep?[...document.querySelectorAll(".chk:checked")].map(x=>x.value):[];$("checks").innerHTML=CATS[cat].checks.map((c,i)=>`<label class="check"><input type="checkbox" class="chk" value="${i}" ${prev.includes(String(i))?"checked":""}><span>${c}</span></label>`).join("")}
 function setLang(l){lang=l;document.querySelectorAll("[data-en]").forEach(e=>e.textContent=l==="ur"?e.dataset.ur:e.dataset.en);
-$("langBtn").textContent=l==="ur"?"English":"Roman Urdu";renderCats();renderConds();renderChecks();renderHistory()}
+$("langBtn").textContent=l==="ur"?"English":"Roman Urdu";renderCats();renderConds();renderChecks(true);renderHistory()}
 $("langBtn").onclick=()=>setLang(lang==="en"?"ur":"en");
 
 
@@ -158,31 +172,34 @@ $("langBtn").onclick=()=>setLang(lang==="en"?"ur":"en");
 let liveStream=null,liveTimer=null,ocrBusy=false,liveOn=false,lastBrand="";
 const CATWORDS={coat:["coat","jacket","varsity","blazer","hoodie"],watch:["watch","quartz","automatic","chronograph","water resist"],shoes:["shoes","sneakers","running","size us","eur"],bag:["bag","handbag","backpack","leather goods"],clothes:["jeans","denim","cotton","polyester","wash","shirt","t-shirt"],electronics:["bluetooth","wireless","headphones","earbuds","model no","input","usb"],sunglasses:["sunglasses","uv400","polarized","lens"]};
 async function ensureOCR(){if(!window.Tesseract){await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}}
+function hasWord(t,w){return new RegExp("(^|[^a-z0-9])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-z0-9]|$)").test(t)}
 function applyOCRText(text){
  const t=(text||"").toLowerCase();if(!t.trim())return false;
- const all=[...LUX,...PREM];const found=all.find(b=>t.includes(b.replace("'","")));
+ const all=[...LUX,...PREM];const found=all.find(b=>hasWord(t,b.replace("'","")));
  let hit=false;
  if(found){const name=found.replace(/\b\w/g,c=>c.toUpperCase());
    if(name!==lastBrand){lastBrand=name;$("brand").value=name;hit=true;
      $("liveStatus").textContent="✅ Live brand mila: "+name+" — ab neeche condition + dukandar ki price dal kar Price check karo.";
      if(navigator.vibrate)navigator.vibrate(80);}}
- for(const[k,words]of Object.entries(CATWORDS)){if(words.some(w=>t.includes(w))){if(cat!==k){cat=k;renderCats();renderChecks();hit=true;
+ for(const[k,words]of Object.entries(CATWORDS)){if(words.some(w=>hasWord(t,w))){if(cat!==k){cat=k;renderCats();renderChecks();hit=true;
    $("liveStatus").textContent+=" Cheez: "+CATS[k].en+".";}break}}
  return hit;
 }
 async function liveFrameOCR(){
  if(!liveOn||ocrBusy)return;const v=$("liveVideo");
- if(!v.videoWidth)return;ocrBusy=true;
+ if(!v.videoWidth)return;ocrBusy=true;let job=null;
  try{
   const c=document.createElement("canvas");
   const scale=Math.min(1,900/v.videoWidth);
   c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
   c.getContext("2d").drawImage(v,0,0,c.width,c.height);
   await ensureOCR();
-  const{data}=await Promise.race([Tesseract.recognize(c,"eng"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("t")),20000))]);
+  job=Tesseract.recognize(c,"eng");job.catch(()=>{});
+  const{data}=await Promise.race([job,new Promise((_,rej)=>setTimeout(()=>rej(new Error("t")),45000))]);
   if(!applyOCRText(data.text)&&liveOn&&!lastBrand)
     $("liveStatus").textContent=lang==="ur"?"🔍 Live parh raha hai… label/logo ko frame ke andar qareeb rakho, roshni achi ho.":"🔍 Scanning live… keep label/logo close inside the frame, good light.";
  }catch(e){/* keep scanning */}
+ if(job)await job.catch(()=>{});
  ocrBusy=false;
 }
 async function startLive(){
@@ -201,7 +218,7 @@ async function startLive(){
 }
 function stopLive(){
  liveOn=false;clearInterval(liveTimer);
- if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null}
+ if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null}$("liveVideo").srcObject=null;
  $("liveWrap").style.display="none";$("freezeBtn").style.display="none";
  $("liveBtn").innerHTML="📹 "+(lang==="ur"?"Live Scan shuru karo":"Start Live Scan");
  $("liveStatus").textContent=lastBrand?("✅ Brand mil gaya: "+lastBrand):"";
@@ -223,7 +240,7 @@ try{
  if(!window.Tesseract){await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
  const {data}=await Promise.race([Tesseract.recognize(file,"eng"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),25000))]);
  const text=(data.text||"").toLowerCase();const all=[...LUX,...PREM];
- const found=all.find(b=>text.includes(b.replace("'","")));
+ const found=all.find(b=>hasWord(text,b.replace("'","")));
  if(found){$("brand").value=found.replace(/\b\w/g,c=>c.toUpperCase());$("ocrStatus").textContent="✅ Label se brand mila: "+$("brand").value+" — galat ho to khud theek kar do."}
  else $("ocrStatus").textContent=lang==="ur"?"Label se brand nahi mila — neeche khud likh do.":"Label se brand nahi mila — neeche khud likh do.";
 }catch(e){$("ocrStatus").textContent=lang==="ur"?"Label read nahi hua — brand neeche khud likh do.":"Label read nahi hua — brand neeche khud likh do."}}
@@ -232,7 +249,7 @@ $("fileInput").onchange=e=>handlePhoto(e.target.files[0]);
 
 function history(){try{return JSON.parse(localStorage.getItem("lbs-history")||"[]")}catch(e){return[]}}
 function renderHistory(){const h=history();if(!h.length)return;
-$("history").innerHTML=h.slice(0,10).map(x=>`<div class="hist"><span>${CATS[x.cat]?.icon||"📦"} <b>${x.brand||CATS[x.cat]?.en||x.cat}</b><br><span class="muted">${x.date}</span></span><span><b>${x.range}</b><br><span class="muted">${x.verdict}</span></span></div>`).join("")}
+$("history").innerHTML=h.slice(0,10).map(x=>`<div class="hist"><span>${CATS[x.cat]?.icon||"📦"} <b>${esc(x.brand||CATS[x.cat]?.en||x.cat)}</b><br><span class="muted">${esc(x.date)}</span></span><span><b>${esc(x.range)}</b><br><span class="muted">${esc(x.verdict)}</span></span></div>`).join("")}
 
 $("scanBtn").onclick=()=>{
  const c=CATS[cat],tier=brandTier($("brand").value),cm=CONDS.find(x=>x.id===cond).m;
@@ -251,9 +268,9 @@ $("scanBtn").onclick=()=>{
  const v=$("verdict");v.className="verdict "+vClass;v.style.display="block";
  v.innerHTML=`<div class="big">${vTitle}</div><p style="margin:6px 0 0">${vText}</p>`;
  const r=$("result");r.style.display="block";
- r.innerHTML=`<h2>${c.icon} ${$("brand").value||c.en} — ${lang==="ur"?c.ur:c.en}</h2>
+ r.innerHTML=`<h2>${c.icon} ${esc($("brand").value||c.en)} — ${lang==="ur"?c.ur:c.en}</h2>
  <div class="price">${fmt(lo)} – ${fmt(hi)}</div>
- <p class="muted">${lang==="ur"?"Pakistan lunda bazaar fair price":"Pakistan lunda bazaar fair price"} · ${tier.label} · ${CONDS.find(x=>x.id===cond)[lang==="ur"?"ur":"en"]}</p>
+ <p class="muted">${lang==="ur"?"Pakistan lunda bazaar fair price":"Pakistan lunda bazaar fair price"} · ${esc(tier.label)} · ${CONDS.find(x=>x.id===cond)[lang==="ur"?"ur":"en"]}</p>
  <div class="grid">
  <div class="stat"><span class="muted">Asli/nakli</span><b>${authLabel}</b><span class="muted">${ticks}/${total} signs tick</span></div>
  <div class="stat"><span class="muted">${lang==="ur"?"Offer yahan se shuru karo":"Start offer at"}</span><b>${fmt(lo*.8)}</b><span class="muted">${lang==="ur"?"Upar jana hai to":"Max jao"} ${fmt(hi)}</span></div>
